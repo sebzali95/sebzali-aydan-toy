@@ -780,8 +780,8 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
     var opened = false, scrolled = false, inView = false, seen = false;
     function answered() { var d = document.getElementById("rsvp-done"), f = document.getElementById("rsvp-form"); return (d && !d.hidden) || (f && f.hidden); }
     function update() {
-      /* visible only near the top of the page: every time the guest comes back up, it appears again */
-      var show = opened && window.scrollY < 260;
+      /* visible until the RSVP card comes into view; shows again whenever the guest is back above it */
+      var show = opened && target.getBoundingClientRect().top > window.innerHeight * .8;
       pill.classList.toggle("show", show);
     }
     pill.addEventListener("click", function () {
