@@ -432,11 +432,34 @@ footer { display: grid; gap: 6px; justify-items: center; padding-top: 8px; }
 .wishes textarea.input { min-height: 120px; }
 .wish-count { font-size: 12px; color: var(--muted); text-align: right; margin-top: -8px; font-variant-numeric: tabular-nums; }
 
+/* ---------- "answer below" nudge ---------- */
+.go-rsvp { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 38;
+  transform: translate(-50%, 140%); opacity: 0; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px 12px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.7);
+  background: linear-gradient(135deg, #e7c98c 0%, #c99a4c 55%, #b48641 100%); color: #3d2a12;
+  font-family: var(--font-text); font-size: 15px; font-weight: 600; letter-spacing: .02em; white-space: nowrap;
+  box-shadow: 0 10px 26px -8px rgba(110, 76, 28, .55), 0 0 0 6px rgba(231, 201, 140, .18);
+  transition: transform .55s cubic-bezier(.2,.9,.3,1.2), opacity .4s ease; cursor: pointer; }
+.go-rsvp.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; animation: go-bob 2.4s ease-in-out 1s infinite; }
+.go-rsvp .heart { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,250,240,.85); color: #b4863f; font-size: 15px; line-height: 1;
+  animation: go-beat 1.6s ease-in-out infinite; }
+.go-rsvp svg { width: 14px; height: 16px; animation: nudge 1.8s ease-in-out infinite; }
+.go-rsvp:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes go-bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -5px); } }
+@keyframes go-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+
+/* RSVP panel: a slightly warmer, blush-champagne card so it stands out softly */
+.panel.rsvp { background: linear-gradient(180deg, rgba(253, 243, 234, .92) 0%, rgba(247, 230, 216, .88) 100%);
+  border: 1px solid rgba(212, 176, 116, .55);
+  box-shadow: 0 20px 44px -24px rgba(150, 100, 40, .55), inset 0 0 0 6px rgba(255, 255, 255, .38); }
+.panel.rsvp .opt { background: rgba(255, 255, 255, .72); border-color: rgba(222, 196, 150, .6); }
+.panel.rsvp .opt[aria-checked="true"] { background: rgba(232, 205, 150, .6); border-color: var(--gold); }
+
 .reveal { transition: opacity 1s ease, transform 1s ease; }
 body.locked .reveal { opacity: .0001; transform: translateY(16px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .seal, .scroll-hint svg, .music-btn .bars i { animation: none; }
+  .seal, .scroll-hint svg, .music-btn .bars i, .go-rsvp, .go-rsvp .heart, .go-rsvp svg { animation: none !important; }
   .petals { display: none; }
   .scratch-hand { display: none; }
   .intro, .intro-flap, .seal, .reveal, .pill { transition: none !important; }
@@ -480,6 +503,8 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
   <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
   <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17 V5 L19 3 V15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="15" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 3 L21 21" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
 </button>
+
+<button type="button" class="go-rsvp" id="go-rsvp" aria-label="Aşağı sürüşdürün"><span class="heart" aria-hidden="true">♡</span><span>Davamı aşağıda</span><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1 V14 M2 9 L7 14 L12 9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 
 <div class="intro" id="intro" lang="az" role="button" tabindex="0" aria-label="Dəvətnaməni açmaq üçün möhürə toxunun">
   <div class="intro-flap" aria-hidden="true">
@@ -561,7 +586,6 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
       <div class="tile"><b data-unit="s">–</b><small>SANİYƏ</small></div>
     </div>
     <p class="quote" id="countdown-done" hidden>Bu gün bizim günümüzdür!</p>
-    <div class="scroll-hint" aria-hidden="true">AŞAĞI SÜRÜŞDÜR<svg viewBox="0 0 14 16"><path d="M7 1 V14 M2 9 L7 14 L12 9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
     <svg class="flourish" viewBox="0 0 220 18" aria-hidden="true"><path d="M2 10 C 40 14, 70 6, 100 9 C 104 4, 110 3, 112 8 C 114 13, 106 14, 104 10 C 130 6, 170 13, 218 8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
   </section>
 
@@ -591,7 +615,7 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
     </div>
   </section>
 
-  <section class="panel rsvp reveal" aria-labelledby="h-rsvp">
+  <section class="panel rsvp reveal" id="rsvp" aria-labelledby="h-rsvp">
     <h2 class="script-title gold-text" id="h-rsvp">Təsdiqləmə</h2>
 
     <div id="rsvp-form" class="field" style="gap:18px">
@@ -748,6 +772,36 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
   intro.addEventListener("keydown", function (e) {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openIntro(); }
   });
+
+  /* nudge guests down to the RSVP: a floating gold pill + one gentle "peek" scroll */
+  (function goRsvp() {
+    var pill = document.getElementById("go-rsvp"), target = document.getElementById("rsvp");
+    if (!pill || !target) return;
+    var opened = false, scrolled = false, inView = false;
+    function answered() { var d = document.getElementById("rsvp-done"), f = document.getElementById("rsvp-form"); return (d && !d.hidden) || (f && f.hidden); }
+    function update() {
+      var show = opened && !inView && !answered();
+      pill.classList.toggle("show", show);
+    }
+    pill.addEventListener("click", function () {
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (en) { inView = en[0].isIntersecting; update(); }, { threshold: .25 }).observe(target);
+    }
+    window.addEventListener("scroll", function () { if (window.scrollY > 40) scrolled = true; update(); }, { passive: true });
+    intro.addEventListener("click", function () {
+      setTimeout(function () { opened = true; update(); }, reduce ? 0 : 2600);
+      if (reduce) return;
+      /* nobody scrolled after a few seconds: peek down and back once so it is clear there is more below */
+      setTimeout(function () {
+        if (scrolled || answered()) return;
+        window.scrollTo({ top: 140, behavior: "smooth" });
+        setTimeout(function () { if (window.scrollY <= 150) window.scrollTo({ top: 0, behavior: "smooth" }); }, 900);
+      }, 6500);
+    });
+    setInterval(update, 1500);
+  })();
 
   /* calendar link */
   document.getElementById("calendar-link").href =
