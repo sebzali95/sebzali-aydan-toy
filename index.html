@@ -17,7 +17,9 @@
 <meta name="twitter:image" content="https://sebzali95.github.io/sebzali-aydan-toy/preview.jpg?v=3">
 <link rel="image_src" href="https://sebzali95.github.io/sebzali-aydan-toy/preview.jpg?v=3">
 <meta name="theme-color" content="#f6efe3">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}.name-pending #guest-intro, .name-pending #guest-main, .name-pending .gname { opacity: 0; }
+#guest-intro, #guest-main, .gname { transition: opacity .4s ease; }
+</style>
 <title>Səbzalı &amp; Aydan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -696,6 +698,21 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
   try { guestName = (new URLSearchParams(location.search).get("ad") || "").replace(/\s+/g, " ").trim().slice(0, 60); } catch (err) { guestName = ""; }
   var guestCode = "";
   try { guestCode = (new URLSearchParams(location.search).get("k") || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 8); } catch (err) { guestCode = ""; }
+  /* the name shown comes from the server list (not from the editable link); hide it until confirmed */
+  if (guestName && guestCode) {
+    document.documentElement.classList.add("name-pending");
+    setTimeout(function () { document.documentElement.classList.remove("name-pending"); }, 4000);
+  }
+  function setGuestName(n) {
+    n = String(n || "").replace(/\s+/g, " ").trim().slice(0, 60);
+    if (n && n !== guestName) {
+      guestName = n;
+      var g1 = document.getElementById("guest-intro"); if (g1 && !g1.hidden) g1.textContent = "Hörmətli " + n;
+      Array.prototype.forEach.call(document.querySelectorAll(".gname"), function (e) { e.textContent = n; });
+      var ni = document.getElementById("rsvp-name"); if (ni) ni.value = n;
+    }
+    document.documentElement.classList.remove("name-pending");
+  }
   if (guestName) {
     var gi = document.getElementById("guest-intro");
     gi.textContent = "Hörmətli " + guestName;
@@ -703,7 +720,7 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
     var gm = document.getElementById("guest-main");
     gm.textContent = "";
     gm.appendChild(document.createTextNode("Hörmətli "));
-    var gb = document.createElement("b"); gb.textContent = guestName; gm.appendChild(gb);
+    var gb = document.createElement("b"); gb.className = "gname"; gb.textContent = guestName; gm.appendChild(gb);
     gm.appendChild(document.createTextNode(", sizi toyumuza dəvət edirik"));
     gm.hidden = false;
   }
@@ -849,7 +866,7 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
     document.getElementById("name-block").hidden = true;
     var ask = document.getElementById("lbl-status");
     ask.textContent = "";
-    var ab = document.createElement("b"); ab.textContent = guestName; ask.appendChild(ab);
+    var ab = document.createElement("b"); ab.className = "gname"; ab.textContent = guestName; ask.appendChild(ab);
     ask.appendChild(document.createTextNode(", toyumuzda iştirak edəcəksinizmi?"));
     hint.textContent = "Cavabınızı seçib göndərin.";
   }
@@ -1011,7 +1028,7 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
     if (!box || !msg) return;
     if (guestName) {
       msg.textContent = "";
-      var nb = document.createElement("b"); nb.textContent = guestName; msg.appendChild(nb);
+      var nb = document.createElement("b"); nb.className = "gname"; nb.textContent = guestName; msg.appendChild(nb);
       msg.appendChild(document.createTextNode(", bu sevincli gündə sizin də yanımızda olmağınızı ürəkdən arzulayırıq "));
       var ht = document.createElement("span"); ht.className = "heart"; ht.textContent = "♡"; msg.appendChild(ht);
     }
@@ -1121,6 +1138,7 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (!res) return;
+        if (res.name) setGuestName(res.name); else document.documentElement.classList.remove("name-pending");
         if (res.ok === false && res.reason === "invalid") { showBlocked(INVALID_MSG); return; }
         if (PREVIEW) return;
         if (res.state === "taken" || res.state === "foreign") { showBlocked(TAKEN_MSG); hideWishes(); return; }
@@ -1132,7 +1150,7 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
         }
         if (res.state === "free") { done.hidden = true; form.hidden = false; }
       })
-      .catch(function () { /* offline: keep the local view */ });
+      .catch(function () { /* offline: keep the local view */ document.documentElement.classList.remove("name-pending"); });
   }
 })();
 </script>
