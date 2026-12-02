@@ -798,7 +798,7 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
     function answered() { var d = document.getElementById("rsvp-done"), f = document.getElementById("rsvp-form"); return (d && !d.hidden) || (f && f.hidden); }
     function update() {
       /* visible until the RSVP card comes into view; shows again whenever the guest is back above it */
-      var show = opened && target.getBoundingClientRect().top > window.innerHeight * .8;
+      var show = opened && !target.hidden && target.getBoundingClientRect().top > window.innerHeight * .8;
       pill.classList.toggle("show", show);
     }
     pill.addEventListener("click", function () {
@@ -944,6 +944,10 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
     return (h >>> 0).toString(36);
   }
   function hideWishes() { var w = document.getElementById("wishes"); if (w) w.hidden = true; }
+  /* invitations that only show the card (no yes/no, no wishes) */
+  function hideRsvp() { var r = document.getElementById("rsvp"); if (r) r.hidden = true; hideWishes(); var pl = document.getElementById("go-rsvp"); if (pl) pl.hidden = true; }
+  var NO_RSVP = (function () { try { return new URLSearchParams(location.search).get("r") === "0"; } catch (err) { return false; } })();
+  if (NO_RSVP) hideRsvp();
   var INVALID_MSG = "Bu dəvət linki düzgün deyil. Zəhmət olmasa, sizə göndərilən linki yenidən açın.";
   function deviceId() {
     var id = "";
@@ -1140,6 +1144,13 @@ body.locked .reveal { opacity: .0001; transform: translateY(16px); }
         if (!res) return;
         if (res.name) setGuestName(res.name); else document.documentElement.classList.remove("name-pending");
         if (res.ok === false && res.reason === "invalid") { showBlocked(INVALID_MSG); return; }
+        if (res.state === "norsvp") { hideRsvp(); return; }
+        if (res.state === "admin") {
+          showBlocked("Səbzalı, bu qonağın dəvətinə sahib kimi baxırsınız. Link qonağın telefonuna bağlı qalır, burada cavab yazılmır.");
+          doneTitle.textContent = "Baxış";
+          hideWishes();
+          return;
+        }
         if (PREVIEW) return;
         if (res.state === "taken" || res.state === "foreign") { showBlocked(TAKEN_MSG); hideWishes(); return; }
         if (res.state === "mine") {
